@@ -1,0 +1,84 @@
+## Ignore Visual Studio temporary files, build results, and user settings
+
+# User-specific files
+*.rsuser
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# User-specific files (MonoDevelop/Xamarin Studio)
+*.userprefs
+
+# Mono auto-generated files
+mono_crash.*
+
+# Build results
+[Dd]ebug/
+[Dd]ebugPublic/
+[Rr]elease/
+[Rr]eleases/
+x64/
+x86/
+build/
+bld/
+[Bb]in/
+[Oo]bj/
+[Log]/
+
+# Visual Studio 2015/2017 cache directory
+.vs/
+# Generated file
+Generated\ Files/
+
+# MSTest test Results
+[Tt]est[Rr]esult*/
+[Bb]uild[Ll]og.*
+
+# NUNIT
+*.VisualState.xml
+TestResult.xml
+
+# Build Office Extension files
+ActiveX/
+
+# Pixel Shader compiler plugins for VS
+*.sln.targets
+
+# Client-side Web dependencies
+node_modules/
+bower_components/
+
+# Redgate ANTS Profiler and Performance Profiler
+*.antskey
+
+# Resharper is a terrorist
+_ReSharper*/
+*.[Re]Sharper
+*.DotSettings.user
+
+# JustMock
+JustMock_*.zip
+
+# TeamCity build micro-cache
+.tcbuildx
+
+# Yotta packaging
+yotta_modules/
+yotta_targets/
+
+# VS Code
+.vscode/
+
+# Rider
+.idea/
+
+# Local app data
+.gemini/
+App_Data/
+*.db
+*.sqlite
+
+# OS files
+.DS_Store
+Thumbs.db

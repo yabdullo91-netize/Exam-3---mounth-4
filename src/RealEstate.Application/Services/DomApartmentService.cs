@@ -1,0 +1,155 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+using Microsoft.EntityFrameworkCore;
+using FluentValidation;
+using RealEstate.Application.DTOs.Filter;
+using RealEstate.Application.DTOs.Property;
+using RealEstate.Application.Interfaces.Repositories;
+using RealEstate.Application.Interfaces.Services;
+using RealEstate.Application.Mappings;
+using RealEstate.Domain.Common;
+using RealEstate.Domain.Entities.Property;
+using RealEstate.Domain.Enums;
+
+namespace RealEstate.Application.Services;
+
+public class DomApartmentService : IDomApartmentService
+{
+    private readonly IDomApartmentRepository _repo;
+    private readonly ICacheService _cache;
+    private readonly IValidator<DomApartmentCreateDto> _validator;
+
+    public DomApartmentService(IDomApartmentRepository repo, ICacheService cache, IValidator<DomApartmentCreateDto> validator)
+    {
+        _repo = repo;
+        _cache = cache;
+        _validator = validator;
+    }
+
+    private string ComputeHash(DomFilterDto filter)
+    {
+        return $"{filter.ListingType}_{filter.MinPrice}_{filter.MaxPrice}_{filter.MinArea}_{filter.MaxArea}_{filter.MinRooms}_{filter.MaxRooms}_{filter.MinFloor}_{filter.MaxFloor}_{filter.Entrance?.ToLower()}_{filter.HasBalcony}_{filter.HasElevator}_{filter.Region?.ToLower()}_{filter.District?.ToLower()}_{filter.Status}_{filter.SortBy}_{filter.PageNumber}_{filter.PageSize}";
+    }
+
+    public async Task<GenericResponse<PagedResult<DomApartmentDto>>> GetFilteredAsync(DomFilterDto filter)
+    {
+        var hash = ComputeHash(filter);
+        var cacheKey = $"dom:list:{hash}";
+        var cached = _cache.Get<PagedResult<DomApartmentDto>>(cacheKey);
+        if (cached != null)
+        {
+            return GenericResponse<PagedResult<DomApartmentDto>>.Success(cached);
+        }
+
+        var query = _repo.Query();
+
+        // Apply filters
+        if (filter.ListingType.HasValue) query = query.Where(x => x.ListingType == filter.ListingType.Value);
+        if (filter.MinPrice.HasValue) query = query.Where(x => x.Price >= filter.MinPrice.Value);
+        if (filter.MaxPrice.HasValue) query = query.Where(x => x.Price <= filter.MaxPrice.Value);
+        if (filter.MinArea.HasValue) query = query.Where(x => x.Area >= filter.MinArea.Value);
+        if (filter.MaxArea.HasValue) query = query.Where(x => x.Area <= filter.MaxArea.Value);
+        if (filter.MinRooms.HasValue) query = query.Where(x => x.Rooms >= filter.MinRooms.Value);
+        if (filter.MaxRooms.HasValue) query = query.Where(x => x.Rooms <= filter.MaxRooms.Value);
+        if (filter.MinFloor.HasValue) query = query.Where(x => x.Floor >= filter.MinFloor.Value);
+        if (filter.MaxFloor.HasValue) query = query.Where(x => x.Floor <= filter.MaxFloor.Value);
+        if (!string.IsNullOrEmpty(filter.Entrance)) query = query.Where(x => x.Entrance.ToLower().Contains(filter.Entrance.ToLower()));
+        if (filter.HasBalcony.HasValue) query = query.Where(x => x.HasBalcony == filter.HasBalcony.Value);
+        if (filter.HasElevator.HasValue) query = query.Where(x => x.HasElevator == filter.HasElevator.Value);
+        if (!string.IsNullOrEmpty(filter.Region)) query = query.Where(x => x.Region.ToLower().Contains(filter.Region.ToLower()));
+        if (!string.IsNullOrEmpty(filter.District)) query = query.Where(x => x.District.ToLower().Contains(filter.District.ToLower()));
+        if (filter.Status.HasValue) query = query.Where(x => x.Status == filter.Status.Value);
+
+        // Sorting
+        query = filter.SortBy switch
+        {
+            "price_asc" => query.OrderBy(x => x.Price),
+            "price_desc" => query.OrderByDescending(x => x.Price),
+            "newest" => query.OrderByDescending(x => x.CreatedAt),
+            "oldest" => query.OrderBy(x => x.CreatedAt),
+            _ => query.OrderByDescending(x => x.CreatedAt)
+        };
+
+        var totalCount = await query.CountAsync();
+        
+        var pageNumber = filter.PageNumber > 0 ? filter.PageNumber : 1;
+        var pageSize = filter.PageSize > 0 ? filter.PageSize : 10;
+
+        var items = await query.Skip((pageNumber - 1) * pageSize).Take(pageSize).ToListAsync();
+        var dtos = items.Select(x => x.ToDto()).ToList();
+
+        var result = new PagedResult<DomApartmentDto>(dtos, totalCount, pageNumber, pageSize);
+
+        _cache.Set(cacheKey, result, TimeSpan.FromMinutes(10));
+
+        return GenericResponse<PagedResult<DomApartmentDto>>.Success(result);
+    }
+
+    public async Task<GenericResponse<DomApartmentDto>> GetByIdAsync(Guid id)
+    {
+        var cacheKey = $"dom:{id}";
+        var cached = _cache.Get<DomApartmentDto>(cacheKey);
+        if (cached != null)
+        {
+            return GenericResponse<DomApartmentDto>.Success(cached);
+        }
+
+        var e = await _repo.GetByIdAsync(id);
+        if (e == null) throw new NotFoundException("DomApartment с таким ID не найден");
+
+        var dto = e.ToDto();
+        _cache.Set(cacheKey, dto, TimeSpan.FromMinutes(30));
+
+        return GenericResponse<DomApartmentDto>.Success(dto);
+    }
+
+    public async Task<GenericResponse<DomApartmentDto>> CreateAsync(DomApartmentCreateDto dto, string sellerId)
+    {
+        var valRes = await _validator.ValidateAsync(dto);
+        if (!valRes.IsValid)
+        {
+            throw new RealEstate.Domain.Common.ValidationException(valRes.Errors.Select(x => x.ErrorMessage).ToList());
+        }
+
+        var e = dto.ToEntity(sellerId);
+        await _repo.AddAsync(e);
+
+        // Invalidate lists
+        _cache.RemoveByPrefix("dom:list");
+
+        return GenericResponse<DomApartmentDto>.Success(e.ToDto(), 201);
+    }
+
+    public async Task<GenericResponse<DomApartmentDto>> UpdateAsync(Guid id, DomApartmentUpdateDto dto, string sellerId)
+    {
+        var e = await _repo.GetByIdAsync(id);
+        if (e == null) throw new NotFoundException("DomApartment с таким ID не найден");
+        if (e.SellerId != sellerId) throw new ForbiddenException("Доступ запрещен. Вы не являетесь владельцем этого объявления");
+        
+        e.ApplyUpdate(dto);
+        await _repo.UpdateAsync(e);
+
+        // Invalidate caches
+        _cache.Remove($"dom:{id}");
+        _cache.RemoveByPrefix("dom:list");
+
+        return GenericResponse<DomApartmentDto>.Success(e.ToDto());
+    }
+
+    public async Task<GenericResponse<bool>> DeleteAsync(Guid id, string sellerId)
+    {
+        var e = await _repo.GetByIdAsync(id);
+        if (e == null) throw new NotFoundException("DomApartment с таким ID не найден");
+        if (e.SellerId != sellerId) throw new ForbiddenException("Доступ запрещен. Вы не являетесь владельцем этого объявления");
+        
+        await _repo.DeleteAsync(e);
+
+        // Invalidate caches
+        _cache.Remove($"dom:{id}");
+        _cache.RemoveByPrefix("dom:list");
+
+        return GenericResponse<bool>.Success(true);
+    }
+}
