@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Authorization;
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using RealEstate.Application.Interfaces.Services;
 using RealEstate.Domain.Enums;
@@ -25,14 +25,14 @@ public class AdminController : ControllerBase
     }
 
     [HttpPut("property/{id}/status")]
-    public async Task<IActionResult> UpdatePropertyStatus(Guid id, [FromQuery] PropertyStatus status)
+    public async Task<IActionResult> UpdatePropertyStatus(int id, [FromQuery] PropertyStatus status)
     {
         var res = await _adminService.UpdatePropertyStatusAsync(id, status);
         return StatusCode(res.StatusCode, res);
     }
 
     [HttpDelete("property/{id}")]
-    public async Task<IActionResult> DeleteProperty(Guid id)
+    public async Task<IActionResult> DeleteProperty(int id)
     {
         var res = await _adminService.DeletePropertyAsync(id);
         return StatusCode(res.StatusCode, res);
@@ -66,3 +66,4 @@ public class AdminController : ControllerBase
         return StatusCode(res.StatusCode, res);
     }
 }
+

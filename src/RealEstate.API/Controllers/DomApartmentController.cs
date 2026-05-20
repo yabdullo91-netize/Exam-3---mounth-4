@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Security.Claims;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
@@ -28,7 +28,7 @@ public class DomApartmentController : ControllerBase
     }
 
     [HttpGet("{id}")]
-    public async Task<IActionResult> Get(Guid id)
+    public async Task<IActionResult> Get(int id)
     {
         var res = await _service.GetByIdAsync(id);
         return StatusCode(res.StatusCode, res);
@@ -47,7 +47,7 @@ public class DomApartmentController : ControllerBase
 
     [Authorize]
     [HttpPut("{id}")]
-    public async Task<IActionResult> Update(Guid id, [FromBody] DomApartmentUpdateDto dto)
+    public async Task<IActionResult> Update(int id, [FromBody] DomApartmentUpdateDto dto)
     {
         var sellerId = User.FindFirstValue(ClaimTypes.NameIdentifier);
         if (string.IsNullOrEmpty(sellerId)) return Unauthorized();
@@ -58,7 +58,7 @@ public class DomApartmentController : ControllerBase
 
     [Authorize]
     [HttpDelete("{id}")]
-    public async Task<IActionResult> Delete(Guid id)
+    public async Task<IActionResult> Delete(int id)
     {
         var sellerId = User.FindFirstValue(ClaimTypes.NameIdentifier);
         if (string.IsNullOrEmpty(sellerId)) return Unauthorized();
@@ -67,3 +67,4 @@ public class DomApartmentController : ControllerBase
         return StatusCode(res.StatusCode, res);
     }
 }
+

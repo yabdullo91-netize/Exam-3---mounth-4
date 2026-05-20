@@ -31,54 +31,19 @@ public class AuthController : ControllerBase
         return StatusCode(response.StatusCode, response);
     }
 
-    [HttpPost("refresh")]
-    public async Task<IActionResult> RefreshToken([FromBody] TokenRequestDto dto)
-    {
-        var response = await _authService.RefreshAsync(dto.AccessToken, dto.RefreshToken);
-        return StatusCode(response.StatusCode, response);
-    }
-
-    [Authorize]
-    [HttpPost("logout")]
-    public async Task<IActionResult> Logout()
-    {
-        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-        if (string.IsNullOrEmpty(userId)) return Unauthorized();
-
-        var response = await _authService.LogoutAsync(userId);
-        return StatusCode(response.StatusCode, response);
-    }
-
     [Authorize]
     [HttpGet("me")]
-    public async Task<IActionResult> GetMe()
+    public IActionResult GetMe()
     {
         var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-        if (string.IsNullOrEmpty(userId)) return Unauthorized();
-
-        var response = await _authService.GetMeAsync(userId);
-        return StatusCode(response.StatusCode, response);
+        var email = User.FindFirstValue(ClaimTypes.Email);
+        var roles = User.FindAll(ClaimTypes.Role).Select(c => c.Value).ToList();
+        
+        return Ok(new {
+            Id = userId,
+            Email = email,
+            Roles = roles
+        });
     }
 
-    [Authorize]
-    [HttpPut("profile")]
-    public async Task<IActionResult> UpdateProfile([FromBody] UpdateProfileDto dto)
-    {
-        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-        if (string.IsNullOrEmpty(userId)) return Unauthorized();
-
-        var response = await _authService.UpdateProfileAsync(userId, dto);
-        return StatusCode(response.StatusCode, response);
-    }
-
-    [Authorize]
-    [HttpPost("change-password")]
-    public async Task<IActionResult> ChangePassword([FromBody] ChangePasswordDto dto)
-    {
-        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-        if (string.IsNullOrEmpty(userId)) return Unauthorized();
-
-        var response = await _authService.ChangePasswordAsync(userId, dto);
-        return StatusCode(response.StatusCode, response);
-    }
 }

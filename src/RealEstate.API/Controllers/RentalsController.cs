@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Security.Claims;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
@@ -28,7 +28,7 @@ public class RentalsController : ControllerBase
     }
 
     [HttpGet("{id}")]
-    public async Task<IActionResult> GetById(Guid id)
+    public async Task<IActionResult> GetById(int id)
     {
         var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
         if (string.IsNullOrEmpty(userId)) return Unauthorized();
@@ -40,7 +40,7 @@ public class RentalsController : ControllerBase
     }
 
     [HttpPost]
-    public async Task<IActionResult> Create([FromQuery] Guid propertyId, [FromQuery] decimal monthlyPrice)
+    public async Task<IActionResult> Create([FromQuery] int propertyId, [FromQuery] decimal monthlyPrice)
     {
         var tenantId = User.FindFirstValue(ClaimTypes.NameIdentifier);
         if (string.IsNullOrEmpty(tenantId)) return Unauthorized();
@@ -50,7 +50,7 @@ public class RentalsController : ControllerBase
     }
 
     [HttpPut("{id}/end")]
-    public async Task<IActionResult> End(Guid id)
+    public async Task<IActionResult> End(int id)
     {
         var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
         if (string.IsNullOrEmpty(userId)) return Unauthorized();
@@ -79,3 +79,4 @@ public class RentalsController : ControllerBase
         return StatusCode(res.StatusCode, res);
     }
 }
+

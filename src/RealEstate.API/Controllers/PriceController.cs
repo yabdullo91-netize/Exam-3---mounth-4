@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Authorization;
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using RealEstate.Application.DTOs.Price;
 using RealEstate.Application.Interfaces.Services;
@@ -17,7 +17,7 @@ public class PriceController : ControllerBase
     }
 
     [HttpGet("property/{propertyId}")]
-    public async Task<IActionResult> GetPriceHistory(Guid propertyId)
+    public async Task<IActionResult> GetPriceHistory(int propertyId)
     {
         var res = await _priceService.GetPriceHistoryAsync(propertyId);
         return StatusCode(res.StatusCode, res);
@@ -31,3 +31,4 @@ public class PriceController : ControllerBase
         return StatusCode(res.StatusCode, res);
     }
 }
+
