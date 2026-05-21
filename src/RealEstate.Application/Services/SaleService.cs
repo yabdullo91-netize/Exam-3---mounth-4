@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -34,27 +34,27 @@ public class SaleService : ISaleService
         _cache = cache;
     }
 
-    public async Task<GenericResponse<SaleDto>> CreateAsync(Guid propertyId, string buyerId)
+    public async Task<GenericResponse<SaleDto>> CreateAsync(int propertyId, string buyerId)
     {
         var prop = await GetPropertyDetailsAsync(propertyId);
         if (!prop.Exists)
         {
-            throw new NotFoundException("Недвижимость не найдена");
+            throw new NotFoundException("РќРµРґРІРёР¶РёРјРѕСЃС‚СЊ РЅРµ РЅР°Р№РґРµРЅР°");
         }
 
         if (prop.Status != PropertyStatus.Available)
         {
-            throw new ValidationException("Недвижимость не доступна для продажи");
+            throw new ValidationException("РќРµРґРІРёР¶РёРјРѕСЃС‚СЊ РЅРµ РґРѕСЃС‚СѓРїРЅР° РґР»СЏ РїСЂРѕРґР°Р¶Рё");
         }
 
         if (prop.ListingType != ListingType.ForSale)
         {
-            throw new ValidationException("Недвижимость не выставлена на продажу");
+            throw new ValidationException("РќРµРґРІРёР¶РёРјРѕСЃС‚СЊ РЅРµ РІС‹СЃС‚Р°РІР»РµРЅР° РЅР° РїСЂРѕРґР°Р¶Сѓ");
         }
 
         if (prop.SellerId == buyerId)
         {
-            throw new ValidationException("Вы не можете купить собственную недвижимость");
+            throw new ValidationException("Р’С‹ РЅРµ РјРѕР¶РµС‚Рµ РєСѓРїРёС‚СЊ СЃРѕР±СЃС‚РІРµРЅРЅСѓСЋ РЅРµРґРІРёР¶РёРјРѕСЃС‚СЊ");
         }
 
         var sale = new Sale
@@ -64,7 +64,7 @@ public class SaleService : ISaleService
             SellerId = prop.SellerId ?? string.Empty,
             AgreePrice = prop.Price,
             Status = SaleStatus.Pending,
-            Notes = "Покупка недвижимости"
+            Notes = "РџРѕРєСѓРїРєР° РЅРµРґРІРёР¶РёРјРѕСЃС‚Рё"
         };
 
         await _saleRepo.AddAsync(sale);
@@ -79,27 +79,27 @@ public class SaleService : ISaleService
         return GenericResponse<SaleDto>.Success(sale.ToDto(), 201);
     }
 
-    public async Task<GenericResponse<bool>> CompleteAsync(Guid saleId, string sellerId)
+    public async Task<GenericResponse<bool>> CompleteAsync(int saleId, string sellerId)
     {
         var sale = await _saleRepo.GetByIdAsync(saleId);
         if (sale == null)
         {
-            throw new NotFoundException("Сделка не найдена");
+            throw new NotFoundException("РЎРґРµР»РєР° РЅРµ РЅР°Р№РґРµРЅР°");
         }
 
         if (sale.SellerId != sellerId)
         {
-            throw new ForbiddenException("Доступ запрещен. Вы не являетесь продавцом в этой сделке");
+            throw new ForbiddenException("Р”РѕСЃС‚СѓРї Р·Р°РїСЂРµС‰РµРЅ. Р’С‹ РЅРµ СЏРІР»СЏРµС‚РµСЃСЊ РїСЂРѕРґР°РІС†РѕРј РІ СЌС‚РѕР№ СЃРґРµР»РєРµ");
         }
 
         if (sale.Status == SaleStatus.Completed)
         {
-            throw new ValidationException("Сделка уже завершена");
+            throw new ValidationException("РЎРґРµР»РєР° СѓР¶Рµ Р·Р°РІРµСЂС€РµРЅР°");
         }
 
         if (sale.Status == SaleStatus.Cancelled)
         {
-            throw new ValidationException("Нельзя завершить отмененную сделку");
+            throw new ValidationException("РќРµР»СЊР·СЏ Р·Р°РІРµСЂС€РёС‚СЊ РѕС‚РјРµРЅРµРЅРЅСѓСЋ СЃРґРµР»РєСѓ");
         }
 
         sale.Status = SaleStatus.Completed;
@@ -122,38 +122,38 @@ public class SaleService : ISaleService
         return GenericResponse<List<SaleDto>>.Success(dtos);
     }
 
-    public async Task<GenericResponse<SaleDto>> GetSaleByIdAsync(Guid id, string userId, bool isAdmin)
+    public async Task<GenericResponse<SaleDto>> GetSaleByIdAsync(int id, string userId, bool isAdmin)
     {
         var sale = await _saleRepo.GetByIdAsync(id);
         if (sale == null)
         {
-            throw new NotFoundException("Сделка не найдена");
+            throw new NotFoundException("РЎРґРµР»РєР° РЅРµ РЅР°Р№РґРµРЅР°");
         }
 
         if (!isAdmin && sale.BuyerId != userId && sale.SellerId != userId)
         {
-            throw new ForbiddenException("Доступ запрещен. Вы не являетесь участником этой сделки");
+            throw new ForbiddenException("Р”РѕСЃС‚СѓРї Р·Р°РїСЂРµС‰РµРЅ. Р’С‹ РЅРµ СЏРІР»СЏРµС‚РµСЃСЊ СѓС‡Р°СЃС‚РЅРёРєРѕРј СЌС‚РѕР№ СЃРґРµР»РєРё");
         }
 
         return GenericResponse<SaleDto>.Success(sale.ToDto());
     }
 
-    public async Task<GenericResponse<bool>> CancelAsync(Guid saleId, string userId, bool isAdmin)
+    public async Task<GenericResponse<bool>> CancelAsync(int saleId, string userId, bool isAdmin)
     {
         var sale = await _saleRepo.GetByIdAsync(saleId);
         if (sale == null)
         {
-            throw new NotFoundException("Сделка не найдена");
+            throw new NotFoundException("РЎРґРµР»РєР° РЅРµ РЅР°Р№РґРµРЅР°");
         }
 
         if (!isAdmin && sale.BuyerId != userId && sale.SellerId != userId)
         {
-            throw new ForbiddenException("Доступ запрещен. Только участники сделки или администратор могут отменить её");
+            throw new ForbiddenException("Р”РѕСЃС‚СѓРї Р·Р°РїСЂРµС‰РµРЅ. РўРѕР»СЊРєРѕ СѓС‡Р°СЃС‚РЅРёРєРё СЃРґРµР»РєРё РёР»Рё Р°РґРјРёРЅРёСЃС‚СЂР°С‚РѕСЂ РјРѕРіСѓС‚ РѕС‚РјРµРЅРёС‚СЊ РµС‘");
         }
 
         if (sale.Status == SaleStatus.Cancelled)
         {
-            throw new ValidationException("Сделка уже отменена");
+            throw new ValidationException("РЎРґРµР»РєР° СѓР¶Рµ РѕС‚РјРµРЅРµРЅР°");
         }
 
         sale.Status = SaleStatus.Cancelled;
@@ -181,7 +181,7 @@ public class SaleService : ISaleService
         return GenericResponse<List<SaleDto>>.Success(dtos);
     }
 
-    private async Task<(bool Exists, string? SellerId, decimal Price, ListingType ListingType, PropertyStatus Status)> GetPropertyDetailsAsync(Guid id)
+    private async Task<(bool Exists, string? SellerId, decimal Price, ListingType ListingType, PropertyStatus Status)> GetPropertyDetailsAsync(int id)
     {
         var havli = await _havliRepo.GetByIdAsync(id);
         if (havli != null) return (true, havli.SellerId, havli.Price, havli.ListingType, havli.Status);
@@ -195,7 +195,7 @@ public class SaleService : ISaleService
         return (false, null, 0, ListingType.ForSale, PropertyStatus.Available);
     }
 
-    private async Task UpdatePropertyStatusAsync(Guid id, PropertyStatus status)
+    private async Task UpdatePropertyStatusAsync(int id, PropertyStatus status)
     {
         var havli = await _havliRepo.GetByIdAsync(id);
         if (havli != null)
@@ -222,7 +222,7 @@ public class SaleService : ISaleService
         }
     }
 
-    private void InvalidatePropertyCache(Guid propertyId)
+    private void InvalidatePropertyCache(int propertyId)
     {
         _cache.Remove($"havli:{propertyId}");
         _cache.Remove($"dom:{propertyId}");
@@ -232,3 +232,4 @@ public class SaleService : ISaleService
         _cache.RemoveByPrefix("apt:list");
     }
 }
+

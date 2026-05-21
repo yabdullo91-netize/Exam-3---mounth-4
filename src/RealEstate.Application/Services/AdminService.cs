@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Identity;
+﻿using Microsoft.AspNetCore.Identity;
 using RealEstate.Application.DTOs.Admin;
 using RealEstate.Application.DTOs.Property;
 using RealEstate.Application.Interfaces.Repositories;
@@ -73,7 +73,7 @@ public class AdminService : IAdminService
         return GenericResponse<AdminDashboardDto>.Success(stats);
     }
 
-    public async Task<GenericResponse<bool>> UpdatePropertyStatusAsync(Guid propertyId, PropertyStatus status)
+    public async Task<GenericResponse<bool>> UpdatePropertyStatusAsync(int propertyId, PropertyStatus status)
     {
         var havli = await _havliRepo.GetByIdAsync(propertyId);
         if (havli != null)
@@ -105,10 +105,10 @@ public class AdminService : IAdminService
             return GenericResponse<bool>.Success(true);
         }
 
-        return GenericResponse<bool>.NotFound("Объект не найден");
+        return GenericResponse<bool>.NotFound("РћР±СЉРµРєС‚ РЅРµ РЅР°Р№РґРµРЅ");
     }
 
-    public async Task<GenericResponse<bool>> DeletePropertyAsync(Guid propertyId)
+    public async Task<GenericResponse<bool>> DeletePropertyAsync(int propertyId)
     {
         var havli = await _havliRepo.GetByIdAsync(propertyId);
         if (havli != null)
@@ -137,7 +137,7 @@ public class AdminService : IAdminService
             return GenericResponse<bool>.Success(true);
         }
 
-        return GenericResponse<bool>.NotFound("Объект не найден");
+        return GenericResponse<bool>.NotFound("РћР±СЉРµРєС‚ РЅРµ РЅР°Р№РґРµРЅ");
     }
 
     public async Task<GenericResponse<List<UserManageDto>>> GetAllUsersAsync()
@@ -166,7 +166,7 @@ public class AdminService : IAdminService
         var user = await _userManager.FindByIdAsync(userId);
         if (user == null)
         {
-            return GenericResponse<bool>.NotFound("Пользователь не найден");
+            return GenericResponse<bool>.NotFound("РџРѕР»СЊР·РѕРІР°С‚РµР»СЊ РЅРµ РЅР°Р№РґРµРЅ");
         }
 
         user.IsActive = !block;
@@ -184,7 +184,7 @@ public class AdminService : IAdminService
         var user = await _userManager.FindByIdAsync(userId);
         if (user == null)
         {
-            return GenericResponse<bool>.NotFound("Пользователь не найден");
+            return GenericResponse<bool>.NotFound("РџРѕР»СЊР·РѕРІР°С‚РµР»СЊ РЅРµ РЅР°Р№РґРµРЅ");
         }
 
         var result = await _userManager.DeleteAsync(user);
@@ -241,3 +241,4 @@ public class AdminService : IAdminService
         return GenericResponse<List<PropertySummaryDto>>.Success(all);
     }
 }
+

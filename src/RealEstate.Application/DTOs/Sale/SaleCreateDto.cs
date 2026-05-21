@@ -1,7 +1,8 @@
-namespace RealEstate.Application.DTOs.Sale;
+﻿namespace RealEstate.Application.DTOs.Sale;
 
 public class SaleCreateDto
 {
-    public Guid PropertyId { get; set; }
+    public int PropertyId { get; set; }
     public string? Notes { get; set; }
 }
+

@@ -1,4 +1,4 @@
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using RealEstate.Application.Interfaces.Repositories;
 using RealEstate.Infrastructure.Data;
 
@@ -27,7 +27,7 @@ public class GenericRepository<TEntity> : IGenericRepository<TEntity> where TEnt
         await _db.SaveChangesAsync();
     }
 
-    public async Task<TEntity?> GetByIdAsync(Guid id)
+    public async Task<TEntity?> GetByIdAsync(int id)
     {
         return await _set.FindAsync(id);
     }
@@ -40,3 +40,4 @@ public class GenericRepository<TEntity> : IGenericRepository<TEntity> where TEnt
         await _db.SaveChangesAsync();
     }
 }
+

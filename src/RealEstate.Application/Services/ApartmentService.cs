@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -84,7 +84,7 @@ public class ApartmentService : IApartmentService
         return GenericResponse<PagedResult<ApartmentDto>>.Success(result);
     }
 
-    public async Task<GenericResponse<ApartmentDto>> GetByIdAsync(Guid id)
+    public async Task<GenericResponse<ApartmentDto>> GetByIdAsync(int id)
     {
         var cacheKey = $"apt:{id}";
         var cached = _cache.Get<ApartmentDto>(cacheKey);
@@ -94,7 +94,7 @@ public class ApartmentService : IApartmentService
         }
 
         var e = await _repo.GetByIdAsync(id);
-        if (e == null) throw new NotFoundException("Apartment (для аренды) с таким ID не найден");
+        if (e == null) throw new NotFoundException("Apartment (РґР»СЏ Р°СЂРµРЅРґС‹) СЃ С‚Р°РєРёРј ID РЅРµ РЅР°Р№РґРµРЅ");
 
         var dto = e.ToDto();
         _cache.Set(cacheKey, dto, TimeSpan.FromMinutes(30));
@@ -119,11 +119,11 @@ public class ApartmentService : IApartmentService
         return GenericResponse<ApartmentDto>.Success(e.ToDto(), 201);
     }
 
-    public async Task<GenericResponse<ApartmentDto>> UpdateAsync(Guid id, ApartmentUpdateDto dto, string sellerId)
+    public async Task<GenericResponse<ApartmentDto>> UpdateAsync(int id, ApartmentUpdateDto dto, string sellerId)
     {
         var e = await _repo.GetByIdAsync(id);
-        if (e == null) throw new NotFoundException("Apartment (для аренды) с таким ID не найден");
-        if (e.SellerId != sellerId) throw new ForbiddenException("Доступ запрещен. Вы не являетесь владельцем этого объявления");
+        if (e == null) throw new NotFoundException("Apartment (РґР»СЏ Р°СЂРµРЅРґС‹) СЃ С‚Р°РєРёРј ID РЅРµ РЅР°Р№РґРµРЅ");
+        if (e.SellerId != sellerId) throw new ForbiddenException("Р”РѕСЃС‚СѓРї Р·Р°РїСЂРµС‰РµРЅ. Р’С‹ РЅРµ СЏРІР»СЏРµС‚РµСЃСЊ РІР»Р°РґРµР»СЊС†РµРј СЌС‚РѕРіРѕ РѕР±СЉСЏРІР»РµРЅРёСЏ");
         
         e.ApplyUpdate(dto);
         await _repo.UpdateAsync(e);
@@ -135,11 +135,11 @@ public class ApartmentService : IApartmentService
         return GenericResponse<ApartmentDto>.Success(e.ToDto());
     }
 
-    public async Task<GenericResponse<bool>> DeleteAsync(Guid id, string sellerId)
+    public async Task<GenericResponse<bool>> DeleteAsync(int id, string sellerId)
     {
         var e = await _repo.GetByIdAsync(id);
-        if (e == null) throw new NotFoundException("Apartment (для аренды) с таким ID не найден");
-        if (e.SellerId != sellerId) throw new ForbiddenException("Доступ запрещен. Вы не являетесь владельцем этого объявления");
+        if (e == null) throw new NotFoundException("Apartment (РґР»СЏ Р°СЂРµРЅРґС‹) СЃ С‚Р°РєРёРј ID РЅРµ РЅР°Р№РґРµРЅ");
+        if (e.SellerId != sellerId) throw new ForbiddenException("Р”РѕСЃС‚СѓРї Р·Р°РїСЂРµС‰РµРЅ. Р’С‹ РЅРµ СЏРІР»СЏРµС‚РµСЃСЊ РІР»Р°РґРµР»СЊС†РµРј СЌС‚РѕРіРѕ РѕР±СЉСЏРІР»РµРЅРёСЏ");
         
         await _repo.DeleteAsync(e);
 
@@ -150,3 +150,4 @@ public class ApartmentService : IApartmentService
         return GenericResponse<bool>.Success(true);
     }
 }
+

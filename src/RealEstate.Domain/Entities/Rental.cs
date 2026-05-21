@@ -1,8 +1,8 @@
-namespace RealEstate.Domain.Entities;
+﻿namespace RealEstate.Domain.Entities;
 
 public class Rental : BaseEntity
 {
-    public Guid PropertyId { get; set; }
+    public int PropertyId { get; set; }
     public string LandlordId { get; set; } = string.Empty;
     public string TenantId { get; set; } = string.Empty;
     public decimal MonthlyPrice { get; set; }
@@ -11,3 +11,4 @@ public class Rental : BaseEntity
     public bool IsActive { get; set; } = true;
     public bool UtilitiesIncluded { get; set; }
 }
+

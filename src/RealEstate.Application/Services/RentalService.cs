@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -34,34 +34,34 @@ public class RentalService : IRentalService
         _cache = cache;
     }
 
-    public async Task<GenericResponse<RentalDto>> CreateAsync(Guid propertyId, string tenantId, DateTime start, DateTime? end, decimal monthlyPrice)
+    public async Task<GenericResponse<RentalDto>> CreateAsync(int propertyId, string tenantId, DateTime start, DateTime? end, decimal monthlyPrice)
     {
         var prop = await GetPropertyDetailsAsync(propertyId);
         if (!prop.Exists)
         {
-            throw new NotFoundException("Недвижимость не найдена");
+            throw new NotFoundException("РќРµРґРІРёР¶РёРјРѕСЃС‚СЊ РЅРµ РЅР°Р№РґРµРЅР°");
         }
 
         if (prop.Status != PropertyStatus.Available)
         {
-            throw new ValidationException("Недвижимость не доступна для аренды");
+            throw new ValidationException("РќРµРґРІРёР¶РёРјРѕСЃС‚СЊ РЅРµ РґРѕСЃС‚СѓРїРЅР° РґР»СЏ Р°СЂРµРЅРґС‹");
         }
 
         if (prop.ListingType != ListingType.ForRent)
         {
-            throw new ValidationException("Недвижимость не сдается в аренду");
+            throw new ValidationException("РќРµРґРІРёР¶РёРјРѕСЃС‚СЊ РЅРµ СЃРґР°РµС‚СЃСЏ РІ Р°СЂРµРЅРґСѓ");
         }
 
         if (prop.SellerId == tenantId)
         {
-            throw new ValidationException("Вы не можете арендовать собственную недвижимость");
+            throw new ValidationException("Р’С‹ РЅРµ РјРѕР¶РµС‚Рµ Р°СЂРµРЅРґРѕРІР°С‚СЊ СЃРѕР±СЃС‚РІРµРЅРЅСѓСЋ РЅРµРґРІРёР¶РёРјРѕСЃС‚СЊ");
         }
 
         // Check if there is an active rental on this property
         var hasActiveRental = _rentalRepo.Query().Any(x => x.PropertyId == propertyId && x.IsActive);
         if (hasActiveRental)
         {
-            throw new ValidationException("У этой недвижимости уже есть активный договор аренды");
+            throw new ValidationException("РЈ СЌС‚РѕР№ РЅРµРґРІРёР¶РёРјРѕСЃС‚Рё СѓР¶Рµ РµСЃС‚СЊ Р°РєС‚РёРІРЅС‹Р№ РґРѕРіРѕРІРѕСЂ Р°СЂРµРЅРґС‹");
         }
 
         var rental = new Rental
@@ -86,23 +86,23 @@ public class RentalService : IRentalService
         return GenericResponse<RentalDto>.Success(rental.ToDto(), 201);
     }
 
-    public async Task<GenericResponse<bool>> EndAsync(Guid rentalId, string sellerId)
+    public async Task<GenericResponse<bool>> EndAsync(int rentalId, string sellerId)
     {
         var rental = await _rentalRepo.GetByIdAsync(rentalId);
         if (rental == null)
         {
-            throw new NotFoundException("Договор аренды не найден");
+            throw new NotFoundException("Р”РѕРіРѕРІРѕСЂ Р°СЂРµРЅРґС‹ РЅРµ РЅР°Р№РґРµРЅ");
         }
 
         // Either landlord or tenant can terminate
         if (rental.LandlordId != sellerId && rental.TenantId != sellerId)
         {
-            throw new ForbiddenException("Доступ запрещен. Только участники договора могут завершить его");
+            throw new ForbiddenException("Р”РѕСЃС‚СѓРї Р·Р°РїСЂРµС‰РµРЅ. РўРѕР»СЊРєРѕ СѓС‡Р°СЃС‚РЅРёРєРё РґРѕРіРѕРІРѕСЂР° РјРѕРіСѓС‚ Р·Р°РІРµСЂС€РёС‚СЊ РµРіРѕ");
         }
 
         if (!rental.IsActive)
         {
-            throw new ValidationException("Договор аренды уже расторгнут");
+            throw new ValidationException("Р”РѕРіРѕРІРѕСЂ Р°СЂРµРЅРґС‹ СѓР¶Рµ СЂР°СЃС‚РѕСЂРіРЅСѓС‚");
         }
 
         rental.IsActive = false;
@@ -125,17 +125,17 @@ public class RentalService : IRentalService
         return GenericResponse<List<RentalDto>>.Success(dtos);
     }
 
-    public async Task<GenericResponse<RentalDto>> GetRentalByIdAsync(Guid id, string userId, bool isAdmin)
+    public async Task<GenericResponse<RentalDto>> GetRentalByIdAsync(int id, string userId, bool isAdmin)
     {
         var rental = await _rentalRepo.GetByIdAsync(id);
         if (rental == null)
         {
-            throw new NotFoundException("Договор аренды не найден");
+            throw new NotFoundException("Р”РѕРіРѕРІРѕСЂ Р°СЂРµРЅРґС‹ РЅРµ РЅР°Р№РґРµРЅ");
         }
 
         if (!isAdmin && rental.TenantId != userId && rental.LandlordId != userId)
         {
-            throw new ForbiddenException("Доступ запрещен. Вы не являетесь участником этого договора аренды");
+            throw new ForbiddenException("Р”РѕСЃС‚СѓРї Р·Р°РїСЂРµС‰РµРЅ. Р’С‹ РЅРµ СЏРІР»СЏРµС‚РµСЃСЊ СѓС‡Р°СЃС‚РЅРёРєРѕРј СЌС‚РѕРіРѕ РґРѕРіРѕРІРѕСЂР° Р°СЂРµРЅРґС‹");
         }
 
         return GenericResponse<RentalDto>.Success(rental.ToDto());
@@ -155,7 +155,7 @@ public class RentalService : IRentalService
         return GenericResponse<List<RentalDto>>.Success(dtos);
     }
 
-    private async Task<(bool Exists, string? SellerId, decimal Price, ListingType ListingType, PropertyStatus Status)> GetPropertyDetailsAsync(Guid id)
+    private async Task<(bool Exists, string? SellerId, decimal Price, ListingType ListingType, PropertyStatus Status)> GetPropertyDetailsAsync(int id)
     {
         var havli = await _havliRepo.GetByIdAsync(id);
         if (havli != null) return (true, havli.SellerId, havli.Price, havli.ListingType, havli.Status);
@@ -169,7 +169,7 @@ public class RentalService : IRentalService
         return (false, null, 0, ListingType.ForRent, PropertyStatus.Available);
     }
 
-    private async Task UpdatePropertyStatusAsync(Guid id, PropertyStatus status)
+    private async Task UpdatePropertyStatusAsync(int id, PropertyStatus status)
     {
         var havli = await _havliRepo.GetByIdAsync(id);
         if (havli != null)
@@ -196,7 +196,7 @@ public class RentalService : IRentalService
         }
     }
 
-    private void InvalidatePropertyCache(Guid propertyId)
+    private void InvalidatePropertyCache(int propertyId)
     {
         _cache.Remove($"havli:{propertyId}");
         _cache.Remove($"dom:{propertyId}");
@@ -207,3 +207,4 @@ public class RentalService : IRentalService
         _cache.Remove("rentals:active");
     }
 }
+

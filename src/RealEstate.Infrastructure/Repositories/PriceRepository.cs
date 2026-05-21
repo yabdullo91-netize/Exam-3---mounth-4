@@ -1,4 +1,4 @@
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using RealEstate.Application.Interfaces.Repositories;
 using RealEstate.Domain.Entities;
 using RealEstate.Infrastructure.Data;
@@ -9,7 +9,7 @@ public class PriceRepository : GenericRepository<Price>, IPriceRepository
 {
     public PriceRepository(AppDbContext db) : base(db) { }
 
-    public async Task<List<Price>> GetHistoryAsync(Guid propertyId)
+    public async Task<List<Price>> GetHistoryAsync(int propertyId)
     {
         return await Query()
             .Where(x => x.PropertyId == propertyId)
@@ -17,3 +17,4 @@ public class PriceRepository : GenericRepository<Price>, IPriceRepository
             .ToListAsync();
     }
 }
+

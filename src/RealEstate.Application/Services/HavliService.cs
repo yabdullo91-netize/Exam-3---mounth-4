@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -85,7 +85,7 @@ public class HavliService : IHavliService
         return GenericResponse<PagedResult<HavliDto>>.Success(result);
     }
 
-    public async Task<GenericResponse<HavliDto>> GetByIdAsync(Guid id)
+    public async Task<GenericResponse<HavliDto>> GetByIdAsync(int id)
     {
         var cacheKey = $"havli:{id}";
         var cached = _cache.Get<HavliDto>(cacheKey);
@@ -95,7 +95,7 @@ public class HavliService : IHavliService
         }
 
         var entity = await _repo.GetByIdAsync(id);
-        if (entity is null) throw new NotFoundException("Havli с таким ID не найден");
+        if (entity is null) throw new NotFoundException("Havli СЃ С‚Р°РєРёРј ID РЅРµ РЅР°Р№РґРµРЅ");
 
         var dto = entity.ToDto();
         _cache.Set(cacheKey, dto, TimeSpan.FromMinutes(30));
@@ -120,11 +120,11 @@ public class HavliService : IHavliService
         return GenericResponse<HavliDto>.Success(entity.ToDto(), 201);
     }
 
-    public async Task<GenericResponse<HavliDto>> UpdateAsync(Guid id, HavliUpdateDto dto, string sellerId)
+    public async Task<GenericResponse<HavliDto>> UpdateAsync(int id, HavliUpdateDto dto, string sellerId)
     {
         var entity = await _repo.GetByIdAsync(id);
-        if (entity is null) throw new NotFoundException("Havli с таким ID не найден");
-        if (entity.SellerId != sellerId) throw new ForbiddenException("Доступ запрещен. Вы не являетесь владельцем этого объявления");
+        if (entity is null) throw new NotFoundException("Havli СЃ С‚Р°РєРёРј ID РЅРµ РЅР°Р№РґРµРЅ");
+        if (entity.SellerId != sellerId) throw new ForbiddenException("Р”РѕСЃС‚СѓРї Р·Р°РїСЂРµС‰РµРЅ. Р’С‹ РЅРµ СЏРІР»СЏРµС‚РµСЃСЊ РІР»Р°РґРµР»СЊС†РµРј СЌС‚РѕРіРѕ РѕР±СЉСЏРІР»РµРЅРёСЏ");
         
         entity.ApplyUpdate(dto);
         await _repo.UpdateAsync(entity);
@@ -136,11 +136,11 @@ public class HavliService : IHavliService
         return GenericResponse<HavliDto>.Success(entity.ToDto());
     }
 
-    public async Task<GenericResponse<bool>> DeleteAsync(Guid id, string sellerId)
+    public async Task<GenericResponse<bool>> DeleteAsync(int id, string sellerId)
     {
         var entity = await _repo.GetByIdAsync(id);
-        if (entity is null) throw new NotFoundException("Havli с таким ID не найден");
-        if (entity.SellerId != sellerId) throw new ForbiddenException("Доступ запрещен. Вы не являетесь владельцем этого объявления");
+        if (entity is null) throw new NotFoundException("Havli СЃ С‚Р°РєРёРј ID РЅРµ РЅР°Р№РґРµРЅ");
+        if (entity.SellerId != sellerId) throw new ForbiddenException("Р”РѕСЃС‚СѓРї Р·Р°РїСЂРµС‰РµРЅ. Р’С‹ РЅРµ СЏРІР»СЏРµС‚РµСЃСЊ РІР»Р°РґРµР»СЊС†РµРј СЌС‚РѕРіРѕ РѕР±СЉСЏРІР»РµРЅРёСЏ");
         
         await _repo.DeleteAsync(entity);
 
@@ -151,3 +151,4 @@ public class HavliService : IHavliService
         return GenericResponse<bool>.Success(true);
     }
 }
+

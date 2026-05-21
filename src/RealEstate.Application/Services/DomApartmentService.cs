@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -87,7 +87,7 @@ public class DomApartmentService : IDomApartmentService
         return GenericResponse<PagedResult<DomApartmentDto>>.Success(result);
     }
 
-    public async Task<GenericResponse<DomApartmentDto>> GetByIdAsync(Guid id)
+    public async Task<GenericResponse<DomApartmentDto>> GetByIdAsync(int id)
     {
         var cacheKey = $"dom:{id}";
         var cached = _cache.Get<DomApartmentDto>(cacheKey);
@@ -97,7 +97,7 @@ public class DomApartmentService : IDomApartmentService
         }
 
         var e = await _repo.GetByIdAsync(id);
-        if (e == null) throw new NotFoundException("DomApartment с таким ID не найден");
+        if (e == null) throw new NotFoundException("DomApartment СЃ С‚Р°РєРёРј ID РЅРµ РЅР°Р№РґРµРЅ");
 
         var dto = e.ToDto();
         _cache.Set(cacheKey, dto, TimeSpan.FromMinutes(30));
@@ -122,11 +122,11 @@ public class DomApartmentService : IDomApartmentService
         return GenericResponse<DomApartmentDto>.Success(e.ToDto(), 201);
     }
 
-    public async Task<GenericResponse<DomApartmentDto>> UpdateAsync(Guid id, DomApartmentUpdateDto dto, string sellerId)
+    public async Task<GenericResponse<DomApartmentDto>> UpdateAsync(int id, DomApartmentUpdateDto dto, string sellerId)
     {
         var e = await _repo.GetByIdAsync(id);
-        if (e == null) throw new NotFoundException("DomApartment с таким ID не найден");
-        if (e.SellerId != sellerId) throw new ForbiddenException("Доступ запрещен. Вы не являетесь владельцем этого объявления");
+        if (e == null) throw new NotFoundException("DomApartment СЃ С‚Р°РєРёРј ID РЅРµ РЅР°Р№РґРµРЅ");
+        if (e.SellerId != sellerId) throw new ForbiddenException("Р”РѕСЃС‚СѓРї Р·Р°РїСЂРµС‰РµРЅ. Р’С‹ РЅРµ СЏРІР»СЏРµС‚РµСЃСЊ РІР»Р°РґРµР»СЊС†РµРј СЌС‚РѕРіРѕ РѕР±СЉСЏРІР»РµРЅРёСЏ");
         
         e.ApplyUpdate(dto);
         await _repo.UpdateAsync(e);
@@ -138,11 +138,11 @@ public class DomApartmentService : IDomApartmentService
         return GenericResponse<DomApartmentDto>.Success(e.ToDto());
     }
 
-    public async Task<GenericResponse<bool>> DeleteAsync(Guid id, string sellerId)
+    public async Task<GenericResponse<bool>> DeleteAsync(int id, string sellerId)
     {
         var e = await _repo.GetByIdAsync(id);
-        if (e == null) throw new NotFoundException("DomApartment с таким ID не найден");
-        if (e.SellerId != sellerId) throw new ForbiddenException("Доступ запрещен. Вы не являетесь владельцем этого объявления");
+        if (e == null) throw new NotFoundException("DomApartment СЃ С‚Р°РєРёРј ID РЅРµ РЅР°Р№РґРµРЅ");
+        if (e.SellerId != sellerId) throw new ForbiddenException("Р”РѕСЃС‚СѓРї Р·Р°РїСЂРµС‰РµРЅ. Р’С‹ РЅРµ СЏРІР»СЏРµС‚РµСЃСЊ РІР»Р°РґРµР»СЊС†РµРј СЌС‚РѕРіРѕ РѕР±СЉСЏРІР»РµРЅРёСЏ");
         
         await _repo.DeleteAsync(e);
 
@@ -153,3 +153,4 @@ public class DomApartmentService : IDomApartmentService
         return GenericResponse<bool>.Success(true);
     }
 }
+

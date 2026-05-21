@@ -1,4 +1,4 @@
-using RealEstate.Application.DTOs.Price;
+﻿using RealEstate.Application.DTOs.Price;
 using RealEstate.Application.Interfaces.Repositories;
 using RealEstate.Application.Interfaces.Services;
 using RealEstate.Application.Mappings;
@@ -17,7 +17,7 @@ public class PriceService : IPriceService
         _cache = cache;
     }
 
-    public async Task<GenericResponse<List<PriceDto>>> GetPriceHistoryAsync(Guid propertyId)
+    public async Task<GenericResponse<List<PriceDto>>> GetPriceHistoryAsync(int propertyId)
     {
         var cacheKey = $"prices:{propertyId}";
         var cached = _cache.Get<List<PriceDto>>(cacheKey);
@@ -46,3 +46,4 @@ public class PriceService : IPriceService
         return GenericResponse<PriceDto>.Success(entity.ToDto(), 201);
     }
 }
+

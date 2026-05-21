@@ -16,7 +16,8 @@ namespace RealEstate.Infrastructure.Migrations
                 name: "Apartments",
                 columns: table => new
                 {
-                    Id = table.Column<Guid>(type: "uuid", nullable: false),
+                    Id = table.Column<int>(type: "integer", nullable: false)
+                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
                     Floor = table.Column<int>(type: "integer", nullable: false),
                     TotalFloors = table.Column<int>(type: "integer", nullable: false),
                     Entrance = table.Column<string>(type: "text", nullable: false),
@@ -72,6 +73,8 @@ namespace RealEstate.Infrastructure.Migrations
                     LastName = table.Column<string>(type: "text", nullable: false),
                     IsActive = table.Column<bool>(type: "boolean", nullable: false),
                     CreatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                    RefreshToken = table.Column<string>(type: "text", nullable: true),
+                    RefreshTokenExpiryTime = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
                     UserName = table.Column<string>(type: "character varying(256)", maxLength: 256, nullable: true),
                     NormalizedUserName = table.Column<string>(type: "character varying(256)", maxLength: 256, nullable: true),
                     Email = table.Column<string>(type: "character varying(256)", maxLength: 256, nullable: true),
@@ -96,7 +99,8 @@ namespace RealEstate.Infrastructure.Migrations
                 name: "DomApartments",
                 columns: table => new
                 {
-                    Id = table.Column<Guid>(type: "uuid", nullable: false),
+                    Id = table.Column<int>(type: "integer", nullable: false)
+                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
                     Floor = table.Column<int>(type: "integer", nullable: false),
                     TotalFloors = table.Column<int>(type: "integer", nullable: false),
                     Entrance = table.Column<string>(type: "text", nullable: false),
@@ -130,7 +134,8 @@ namespace RealEstate.Infrastructure.Migrations
                 name: "Havlis",
                 columns: table => new
                 {
-                    Id = table.Column<Guid>(type: "uuid", nullable: false),
+                    Id = table.Column<int>(type: "integer", nullable: false)
+                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
                     LandArea = table.Column<double>(type: "double precision", nullable: false),
                     HasGarage = table.Column<bool>(type: "boolean", nullable: false),
                     HasPool = table.Column<bool>(type: "boolean", nullable: false),
@@ -164,8 +169,9 @@ namespace RealEstate.Infrastructure.Migrations
                 name: "Prices",
                 columns: table => new
                 {
-                    Id = table.Column<Guid>(type: "uuid", nullable: false),
-                    PropertyId = table.Column<Guid>(type: "uuid", nullable: false),
+                    Id = table.Column<int>(type: "integer", nullable: false)
+                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    PropertyId = table.Column<int>(type: "integer", nullable: false),
                     Amount = table.Column<decimal>(type: "numeric(18,2)", nullable: false),
                     Currency = table.Column<string>(type: "text", nullable: false),
                     ListingType = table.Column<string>(type: "text", nullable: false),
@@ -182,8 +188,9 @@ namespace RealEstate.Infrastructure.Migrations
                 name: "Rentals",
                 columns: table => new
                 {
-                    Id = table.Column<Guid>(type: "uuid", nullable: false),
-                    PropertyId = table.Column<Guid>(type: "uuid", nullable: false),
+                    Id = table.Column<int>(type: "integer", nullable: false)
+                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    PropertyId = table.Column<int>(type: "integer", nullable: false),
                     LandlordId = table.Column<string>(type: "text", nullable: false),
                     TenantId = table.Column<string>(type: "text", nullable: false),
                     MonthlyPrice = table.Column<decimal>(type: "numeric(18,2)", nullable: false),
@@ -203,8 +210,9 @@ namespace RealEstate.Infrastructure.Migrations
                 name: "Sales",
                 columns: table => new
                 {
-                    Id = table.Column<Guid>(type: "uuid", nullable: false),
-                    PropertyId = table.Column<Guid>(type: "uuid", nullable: false),
+                    Id = table.Column<int>(type: "integer", nullable: false)
+                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    PropertyId = table.Column<int>(type: "integer", nullable: false),
                     SellerId = table.Column<string>(type: "text", nullable: false),
                     BuyerId = table.Column<string>(type: "text", nullable: false),
                     AgreePrice = table.Column<decimal>(type: "numeric(18,2)", nullable: false),

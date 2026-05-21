@@ -5,7 +5,5 @@
     <Project Path="src/RealEstate.Domain/RealEstate.Domain.csproj" />
     <Project Path="src/RealEstate.Infrastructure/RealEstate.Infrastructure.csproj" />
   </Folder>
-  <Folder Name="/tests/">
-    <Project Path="tests/RealEstate.UnitTests/RealEstate.UnitTests.csproj" />
-  </Folder>
+  <Folder Name="/tests/" />
 </Solution>

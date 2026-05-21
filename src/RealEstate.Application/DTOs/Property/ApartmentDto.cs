@@ -1,11 +1,11 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 
 namespace RealEstate.Application.DTOs.Property;
 
 public class ApartmentDto
 {
-    public Guid Id { get; set; }
+    public int Id { get; set; }
     public string Title { get; set; } = string.Empty;
     public string Description { get; set; } = string.Empty;
     public string Address { get; set; } = string.Empty;
@@ -34,3 +34,4 @@ public class ApartmentDto
     public bool UtilitiesIncluded { get; set; }
     public int MinRentalMonths { get; set; }
 }
+
