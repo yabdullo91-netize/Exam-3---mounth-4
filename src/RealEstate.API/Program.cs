@@ -1,5 +1,5 @@
+using AutoMapper;
 using RealEstate.API.Extensions;
-using RealEstate.Infrastructure.DependencyInjection;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -9,6 +9,9 @@ builder.Services.AddCors();
 builder.Services.AddMemoryCache();
 // Infrastructure (PostgreSQL DB, repos, services)
 builder.Services.AddInfrastructureServices(builder.Configuration);
+
+// AutoMapper
+builder.Services.AddAutoMapper(typeof(RealEstate.Application.Mappings.MappingProfile).Assembly);
 
 // Add Swagger
 builder.Services.AddSwaggerDocumentation();

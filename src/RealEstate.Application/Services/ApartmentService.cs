@@ -2,13 +2,13 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using AutoMapper;
 using Microsoft.EntityFrameworkCore;
 using FluentValidation;
 using RealEstate.Application.DTOs.Filter;
 using RealEstate.Application.DTOs.Property;
 using RealEstate.Application.Interfaces.Repositories;
 using RealEstate.Application.Interfaces.Services;
-using RealEstate.Application.Mappings;
 using RealEstate.Domain.Common;
 using RealEstate.Domain.Entities.Property;
 using RealEstate.Domain.Enums;
@@ -20,12 +20,14 @@ public class ApartmentService : IApartmentService
     private readonly IApartmentRepository _repo;
     private readonly ICacheService _cache;
     private readonly IValidator<ApartmentCreateDto> _validator;
+    private readonly IMapper _mapper;
 
-    public ApartmentService(IApartmentRepository repo, ICacheService cache, IValidator<ApartmentCreateDto> validator)
+    public ApartmentService(IApartmentRepository repo, ICacheService cache, IValidator<ApartmentCreateDto> validator, IMapper mapper)
     {
         _repo = repo;
         _cache = cache;
         _validator = validator;
+        _mapper = mapper;
     }
 
     private string ComputeHash(RentalFilterDto filter)
@@ -75,7 +77,7 @@ public class ApartmentService : IApartmentService
         var pageSize = filter.PageSize > 0 ? filter.PageSize : 10;
 
         var items = await query.Skip((pageNumber - 1) * pageSize).Take(pageSize).ToListAsync();
-        var dtos = items.Select(x => x.ToDto()).ToList();
+        var dtos = _mapper.Map<List<ApartmentDto>>(items);
 
         var result = new PagedResult<ApartmentDto>(dtos, totalCount, pageNumber, pageSize);
 
@@ -96,7 +98,7 @@ public class ApartmentService : IApartmentService
         var e = await _repo.GetByIdAsync(id);
         if (e == null) throw new NotFoundException("Apartment (РґР»СЏ Р°СЂРµРЅРґС‹) СЃ С‚Р°РєРёРј ID РЅРµ РЅР°Р№РґРµРЅ");
 
-        var dto = e.ToDto();
+        var dto = _mapper.Map<ApartmentDto>(e);
         _cache.Set(cacheKey, dto, TimeSpan.FromMinutes(30));
 
         return GenericResponse<ApartmentDto>.Success(dto);
@@ -110,13 +112,14 @@ public class ApartmentService : IApartmentService
             throw new RealEstate.Domain.Common.ValidationException(valRes.Errors.Select(x => x.ErrorMessage).ToList());
         }
 
-        var e = dto.ToEntity(sellerId);
+        var e = _mapper.Map<Apartment>(dto);
+        e.SellerId = sellerId;
         await _repo.AddAsync(e);
 
         // Invalidate lists
         _cache.RemoveByPrefix("apt:list");
 
-        return GenericResponse<ApartmentDto>.Success(e.ToDto(), 201);
+        return GenericResponse<ApartmentDto>.Success(_mapper.Map<ApartmentDto>(e), 201);
     }
 
     public async Task<GenericResponse<ApartmentDto>> UpdateAsync(int id, ApartmentUpdateDto dto, string sellerId)
@@ -125,14 +128,15 @@ public class ApartmentService : IApartmentService
         if (e == null) throw new NotFoundException("Apartment (РґР»СЏ Р°СЂРµРЅРґС‹) СЃ С‚Р°РєРёРј ID РЅРµ РЅР°Р№РґРµРЅ");
         if (e.SellerId != sellerId) throw new ForbiddenException("Р”РѕСЃС‚СѓРї Р·Р°РїСЂРµС‰РµРЅ. Р’С‹ РЅРµ СЏРІР»СЏРµС‚РµСЃСЊ РІР»Р°РґРµР»СЊС†РµРј СЌС‚РѕРіРѕ РѕР±СЉСЏРІР»РµРЅРёСЏ");
         
-        e.ApplyUpdate(dto);
+        _mapper.Map(dto, e);
+        e.UpdatedAt = DateTime.UtcNow;
         await _repo.UpdateAsync(e);
 
         // Invalidate caches
         _cache.Remove($"apt:{id}");
         _cache.RemoveByPrefix("apt:list");
 
-        return GenericResponse<ApartmentDto>.Success(e.ToDto());
+        return GenericResponse<ApartmentDto>.Success(_mapper.Map<ApartmentDto>(e));
     }
 
     public async Task<GenericResponse<bool>> DeleteAsync(int id, string sellerId)
@@ -153,7 +157,7 @@ public class ApartmentService : IApartmentService
     public async Task<GenericResponse<List<ApartmentDto>>> GetMyListingsAsync(string sellerId)
     {
         var items = await _repo.Query().Where(x => x.SellerId == sellerId).ToListAsync();
-        var dtos = items.Select(x => x.ToDto()).ToList();
+        var dtos = _mapper.Map<List<ApartmentDto>>(items);
         return GenericResponse<List<ApartmentDto>>.Success(dtos);
     }
 }

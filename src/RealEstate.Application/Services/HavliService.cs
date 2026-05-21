@@ -2,13 +2,13 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using AutoMapper;
 using Microsoft.EntityFrameworkCore;
 using FluentValidation;
 using RealEstate.Application.DTOs.Filter;
 using RealEstate.Application.DTOs.Property;
 using RealEstate.Application.Interfaces.Repositories;
 using RealEstate.Application.Interfaces.Services;
-using RealEstate.Application.Mappings;
 using RealEstate.Domain.Common;
 using RealEstate.Domain.Entities.Property;
 using RealEstate.Domain.Enums;
@@ -20,12 +20,14 @@ public class HavliService : IHavliService
     private readonly IHavliRepository _repo;
     private readonly ICacheService _cache;
     private readonly IValidator<HavliCreateDto> _validator;
+    private readonly IMapper _mapper;
 
-    public HavliService(IHavliRepository repo, ICacheService cache, IValidator<HavliCreateDto> validator)
+    public HavliService(IHavliRepository repo, ICacheService cache, IValidator<HavliCreateDto> validator, IMapper mapper)
     {
         _repo = repo;
         _cache = cache;
         _validator = validator;
+        _mapper = mapper;
     }
 
     private string ComputeHash(HavliFilterDto filter)
@@ -76,7 +78,7 @@ public class HavliService : IHavliService
         var pageSize = filter.PageSize > 0 ? filter.PageSize : 10;
 
         var items = await query.Skip((pageNumber - 1) * pageSize).Take(pageSize).ToListAsync();
-        var dtos = items.Select(x => x.ToDto()).ToList();
+        var dtos = _mapper.Map<List<HavliDto>>(items);
 
         var result = new PagedResult<HavliDto>(dtos, totalCount, pageNumber, pageSize);
 
@@ -97,7 +99,7 @@ public class HavliService : IHavliService
         var entity = await _repo.GetByIdAsync(id);
         if (entity is null) throw new NotFoundException("Havli СЃ С‚Р°РєРёРј ID РЅРµ РЅР°Р№РґРµРЅ");
 
-        var dto = entity.ToDto();
+        var dto = _mapper.Map<HavliDto>(entity);
         _cache.Set(cacheKey, dto, TimeSpan.FromMinutes(30));
 
         return GenericResponse<HavliDto>.Success(dto);
@@ -111,13 +113,14 @@ public class HavliService : IHavliService
             throw new RealEstate.Domain.Common.ValidationException(valRes.Errors.Select(x => x.ErrorMessage).ToList());
         }
 
-        var entity = dto.ToEntity(sellerId);
+        var entity = _mapper.Map<Havli>(dto);
+        entity.SellerId = sellerId;
         await _repo.AddAsync(entity);
 
         // Invalidate lists
         _cache.RemoveByPrefix("havli:list");
 
-        return GenericResponse<HavliDto>.Success(entity.ToDto(), 201);
+        return GenericResponse<HavliDto>.Success(_mapper.Map<HavliDto>(entity), 201);
     }
 
     public async Task<GenericResponse<HavliDto>> UpdateAsync(int id, HavliUpdateDto dto, string sellerId)
@@ -126,14 +129,15 @@ public class HavliService : IHavliService
         if (entity is null) throw new NotFoundException("Havli СЃ С‚Р°РєРёРј ID РЅРµ РЅР°Р№РґРµРЅ");
         if (entity.SellerId != sellerId) throw new ForbiddenException("Р”РѕСЃС‚СѓРї Р·Р°РїСЂРµС‰РµРЅ. Р’С‹ РЅРµ СЏРІР»СЏРµС‚РµСЃСЊ РІР»Р°РґРµР»СЊС†РµРј СЌС‚РѕРіРѕ РѕР±СЉСЏРІР»РµРЅРёСЏ");
         
-        entity.ApplyUpdate(dto);
+        _mapper.Map(dto, entity);
+        entity.UpdatedAt = DateTime.UtcNow;
         await _repo.UpdateAsync(entity);
 
         // Invalidate caches
         _cache.Remove($"havli:{id}");
         _cache.RemoveByPrefix("havli:list");
 
-        return GenericResponse<HavliDto>.Success(entity.ToDto());
+        return GenericResponse<HavliDto>.Success(_mapper.Map<HavliDto>(entity));
     }
 
     public async Task<GenericResponse<bool>> DeleteAsync(int id, string sellerId)
@@ -154,7 +158,7 @@ public class HavliService : IHavliService
     public async Task<GenericResponse<List<HavliDto>>> GetMyListingsAsync(string sellerId)
     {
         var items = await _repo.Query().Where(x => x.SellerId == sellerId).ToListAsync();
-        var dtos = items.Select(x => x.ToDto()).ToList();
+        var dtos = _mapper.Map<List<HavliDto>>(items);
         return GenericResponse<List<HavliDto>>.Success(dtos);
     }
 }

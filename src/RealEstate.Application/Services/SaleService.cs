@@ -2,9 +2,9 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using AutoMapper;
 using RealEstate.Application.DTOs.Sale;
 using RealEstate.Application.Interfaces.Services;
-using RealEstate.Application.Mappings;
 using RealEstate.Domain.Common;
 using RealEstate.Domain.Entities;
 using RealEstate.Application.Interfaces.Repositories;
@@ -19,19 +19,22 @@ public class SaleService : ISaleService
     private readonly IDomApartmentRepository _domRepo;
     private readonly IApartmentRepository _aptRepo;
     private readonly ICacheService _cache;
+    private readonly IMapper _mapper;
 
     public SaleService(
         ISaleRepository saleRepo,
         IHavliRepository havliRepo,
         IDomApartmentRepository domRepo,
         IApartmentRepository aptRepo,
-        ICacheService cache)
+        ICacheService cache,
+        IMapper mapper)
     {
         _saleRepo = saleRepo;
         _havliRepo = havliRepo;
         _domRepo = domRepo;
         _aptRepo = aptRepo;
         _cache = cache;
+        _mapper = mapper;
     }
 
     public async Task<GenericResponse<SaleDto>> CreateAsync(int propertyId, string buyerId)
@@ -76,7 +79,7 @@ public class SaleService : ISaleService
         // Invalidate caching
         InvalidatePropertyCache(propertyId);
 
-        return GenericResponse<SaleDto>.Success(sale.ToDto(), 201);
+        return GenericResponse<SaleDto>.Success(_mapper.Map<SaleDto>(sale), 201);
     }
 
     public async Task<GenericResponse<bool>> CompleteAsync(int saleId, string sellerId)
@@ -118,7 +121,7 @@ public class SaleService : ISaleService
     public async Task<GenericResponse<List<SaleDto>>> GetAllSalesAsync()
     {
         var sales = _saleRepo.Query().ToList();
-        var dtos = sales.Select(s => s.ToDto()).ToList();
+        var dtos = _mapper.Map<List<SaleDto>>(sales);
         return GenericResponse<List<SaleDto>>.Success(dtos);
     }
 
@@ -135,7 +138,7 @@ public class SaleService : ISaleService
             throw new ForbiddenException("Р”РѕСЃС‚СѓРї Р·Р°РїСЂРµС‰РµРЅ. Р’С‹ РЅРµ СЏРІР»СЏРµС‚РµСЃСЊ СѓС‡Р°СЃС‚РЅРёРєРѕРј СЌС‚РѕР№ СЃРґРµР»РєРё");
         }
 
-        return GenericResponse<SaleDto>.Success(sale.ToDto());
+        return GenericResponse<SaleDto>.Success(_mapper.Map<SaleDto>(sale));
     }
 
     public async Task<GenericResponse<bool>> CancelAsync(int saleId, string userId, bool isAdmin)
@@ -170,14 +173,14 @@ public class SaleService : ISaleService
     public async Task<GenericResponse<List<SaleDto>>> GetMyPurchasesAsync(string buyerId)
     {
         var sales = _saleRepo.Query().Where(s => s.BuyerId == buyerId).ToList();
-        var dtos = sales.Select(s => s.ToDto()).ToList();
+        var dtos = _mapper.Map<List<SaleDto>>(sales);
         return GenericResponse<List<SaleDto>>.Success(dtos);
     }
 
     public async Task<GenericResponse<List<SaleDto>>> GetMySalesAsync(string sellerId)
     {
         var sales = _saleRepo.Query().Where(s => s.SellerId == sellerId).ToList();
-        var dtos = sales.Select(s => s.ToDto()).ToList();
+        var dtos = _mapper.Map<List<SaleDto>>(sales);
         return GenericResponse<List<SaleDto>>.Success(dtos);
     }
 

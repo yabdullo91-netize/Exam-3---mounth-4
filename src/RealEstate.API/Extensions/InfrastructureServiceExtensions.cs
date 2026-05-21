@@ -11,13 +11,13 @@ using RealEstate.Infrastructure.Repositories;
 using RealEstate.Infrastructure.Cache;
 using FluentValidation;
 
-namespace RealEstate.Infrastructure.DependencyInjection;
+namespace RealEstate.API.Extensions;
 
 public static class InfrastructureServiceExtensions
 {
     public static IServiceCollection AddInfrastructureServices(this IServiceCollection services, IConfiguration configuration)
     {
-        services.AddDbContext<AppDbContext>(opt => 
+        services.AddDbContext<AppDbContext>(opt =>
             opt.UseNpgsql(configuration.GetConnectionString("DefaultConnection")));
 
         // Identity

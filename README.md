@@ -25,7 +25,7 @@
 Host=localhost;Port=5432;Database=lesson1SQL_RealEstate;Username=postgres;Password=4004jj01
 ```
 
-Если вы не используете PostgreSQL, можно заменить провайдер в src/RealEstate.Infrastructure/DependencyInjection/InfrastructureServiceExtensions.cs.
+Если вы не используете PostgreSQL, можно заменить провайдер в src/RealEstate.API/Extensions/InfrastructureServiceExtensions.cs.
 
 ## Миграции и сидинг данных
 При старте приложение выполняет сидинг Identity и начальных данных (см. src/RealEstate.API/Program.cs).
@@ -58,7 +58,7 @@ Swagger доступен в режиме разработки; откройте 
 
 ## Быстрый тест без PostgreSQL (опция)
 Для быстрого локального теста можно переключиться на SQLite:
-1. В `InfrastructureServiceExtensions.cs` заменить `UseNpgsql(...)` на `UseSqlite("Data Source=local.db")`.
+1. В `src/RealEstate.API/Extensions/InfrastructureServiceExtensions.cs` заменить `UseNpgsql(...)` на `UseSqlite("Data Source=local.db")`.
 2. Применить миграции/обновить БД аналогично (или позволить EF создать файл).
 
 ## Советы для продакшн

@@ -2,9 +2,9 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using AutoMapper;
 using RealEstate.Application.DTOs.Rental;
 using RealEstate.Application.Interfaces.Services;
-using RealEstate.Application.Mappings;
 using RealEstate.Domain.Common;
 using RealEstate.Domain.Entities;
 using RealEstate.Application.Interfaces.Repositories;
@@ -19,19 +19,22 @@ public class RentalService : IRentalService
     private readonly IDomApartmentRepository _domRepo;
     private readonly IApartmentRepository _aptRepo;
     private readonly ICacheService _cache;
+    private readonly IMapper _mapper;
 
     public RentalService(
         IRentalRepository rentalRepo,
         IHavliRepository havliRepo,
         IDomApartmentRepository domRepo,
         IApartmentRepository aptRepo,
-        ICacheService cache)
+        ICacheService cache,
+        IMapper mapper)
     {
         _rentalRepo = rentalRepo;
         _havliRepo = havliRepo;
         _domRepo = domRepo;
         _aptRepo = aptRepo;
         _cache = cache;
+        _mapper = mapper;
     }
 
     public async Task<GenericResponse<RentalDto>> CreateAsync(int propertyId, string tenantId, DateTime start, DateTime? end, decimal monthlyPrice)
@@ -83,7 +86,7 @@ public class RentalService : IRentalService
         // Invalidate cache
         InvalidatePropertyCache(propertyId);
 
-        return GenericResponse<RentalDto>.Success(rental.ToDto(), 201);
+        return GenericResponse<RentalDto>.Success(_mapper.Map<RentalDto>(rental), 201);
     }
 
     public async Task<GenericResponse<bool>> EndAsync(int rentalId, string sellerId)
@@ -121,7 +124,7 @@ public class RentalService : IRentalService
     public async Task<GenericResponse<List<RentalDto>>> GetAllRentalsAsync()
     {
         var rentals = _rentalRepo.Query().ToList();
-        var dtos = rentals.Select(r => r.ToDto()).ToList();
+        var dtos = _mapper.Map<List<RentalDto>>(rentals);
         return GenericResponse<List<RentalDto>>.Success(dtos);
     }
 
@@ -138,20 +141,20 @@ public class RentalService : IRentalService
             throw new ForbiddenException("Р”РѕСЃС‚СѓРї Р·Р°РїСЂРµС‰РµРЅ. Р’С‹ РЅРµ СЏРІР»СЏРµС‚РµСЃСЊ СѓС‡Р°СЃС‚РЅРёРєРѕРј СЌС‚РѕРіРѕ РґРѕРіРѕРІРѕСЂР° Р°СЂРµРЅРґС‹");
         }
 
-        return GenericResponse<RentalDto>.Success(rental.ToDto());
+        return GenericResponse<RentalDto>.Success(_mapper.Map<RentalDto>(rental));
     }
 
     public async Task<GenericResponse<List<RentalDto>>> GetMyTenanciesAsync(string tenantId)
     {
         var rentals = _rentalRepo.Query().Where(r => r.TenantId == tenantId).ToList();
-        var dtos = rentals.Select(r => r.ToDto()).ToList();
+        var dtos = _mapper.Map<List<RentalDto>>(rentals);
         return GenericResponse<List<RentalDto>>.Success(dtos);
     }
 
     public async Task<GenericResponse<List<RentalDto>>> GetMyLandlordRentalsAsync(string landlordId)
     {
         var rentals = _rentalRepo.Query().Where(r => r.LandlordId == landlordId).ToList();
-        var dtos = rentals.Select(r => r.ToDto()).ToList();
+        var dtos = _mapper.Map<List<RentalDto>>(rentals);
         return GenericResponse<List<RentalDto>>.Success(dtos);
     }
 
