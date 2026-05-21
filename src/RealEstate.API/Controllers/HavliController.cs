@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Security.Claims;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
@@ -34,7 +34,7 @@ public class HavliController : ControllerBase
         return StatusCode(res.StatusCode, res);
     }
 
-    [Authorize]
+    [Authorize(Roles = "Seller,Admin")]
     [HttpPost]
     public async Task<IActionResult> Create([FromBody] HavliCreateDto dto)
     {
@@ -45,7 +45,7 @@ public class HavliController : ControllerBase
         return StatusCode(res.StatusCode, res);
     }
 
-    [Authorize]
+    [Authorize(Roles = "Seller,Admin")]
     [HttpPut("{id}")]
     public async Task<IActionResult> Update(int id, [FromBody] HavliUpdateDto dto)
     {
@@ -56,7 +56,7 @@ public class HavliController : ControllerBase
         return StatusCode(res.StatusCode, res);
     }
 
-    [Authorize]
+    [Authorize(Roles = "Seller,Admin")]
     [HttpDelete("{id}")]
     public async Task<IActionResult> Delete(int id)
     {
@@ -64,6 +64,17 @@ public class HavliController : ControllerBase
         if (string.IsNullOrEmpty(sellerId)) return Unauthorized();
 
         var res = await _service.DeleteAsync(id, sellerId);
+        return StatusCode(res.StatusCode, res);
+    }
+
+    [Authorize(Roles = "Seller")]
+    [HttpGet("my-listings")]
+    public async Task<IActionResult> GetMyListings()
+    {
+        var sellerId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (string.IsNullOrEmpty(sellerId)) return Unauthorized();
+
+        var res = await _service.GetMyListingsAsync(sellerId);
         return StatusCode(res.StatusCode, res);
     }
 }

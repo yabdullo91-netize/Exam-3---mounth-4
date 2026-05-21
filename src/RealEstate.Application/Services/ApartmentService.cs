@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -148,6 +148,13 @@ public class ApartmentService : IApartmentService
         _cache.RemoveByPrefix("apt:list");
 
         return GenericResponse<bool>.Success(true);
+    }
+
+    public async Task<GenericResponse<List<ApartmentDto>>> GetMyListingsAsync(string sellerId)
+    {
+        var items = await _repo.Query().Where(x => x.SellerId == sellerId).ToListAsync();
+        var dtos = items.Select(x => x.ToDto()).ToList();
+        return GenericResponse<List<ApartmentDto>>.Success(dtos);
     }
 }
 

@@ -66,7 +66,7 @@ public static class DataSeeder
                     HasToilet = true,
                     Price = 30000 + (i * 2000),
                     Status = PropertyStatus.Available,
-                    Type = PropertyType.Apartment,
+                    Type = PropertyType.DomApartment,
                     ListingType = ListingType.ForSale,
                     SellerId = "system",
                     Floor = i,

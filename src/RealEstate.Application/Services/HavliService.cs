@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -149,6 +149,13 @@ public class HavliService : IHavliService
         _cache.RemoveByPrefix("havli:list");
 
         return GenericResponse<bool>.Success(true);
+    }
+
+    public async Task<GenericResponse<List<HavliDto>>> GetMyListingsAsync(string sellerId)
+    {
+        var items = await _repo.Query().Where(x => x.SellerId == sellerId).ToListAsync();
+        var dtos = items.Select(x => x.ToDto()).ToList();
+        return GenericResponse<List<HavliDto>>.Success(dtos);
     }
 }
 

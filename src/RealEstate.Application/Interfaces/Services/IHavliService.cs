@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Threading.Tasks;
 using RealEstate.Application.DTOs.Filter;
 using RealEstate.Application.DTOs.Property;
@@ -13,5 +13,6 @@ public interface IHavliService
     Task<GenericResponse<HavliDto>> CreateAsync(HavliCreateDto dto, string sellerId);
     Task<GenericResponse<HavliDto>> UpdateAsync(int id, HavliUpdateDto dto, string sellerId);
     Task<GenericResponse<bool>> DeleteAsync(int id, string sellerId);
+    Task<GenericResponse<List<HavliDto>>> GetMyListingsAsync(string sellerId);
 }
 

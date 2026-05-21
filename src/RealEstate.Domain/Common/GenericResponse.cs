@@ -8,7 +8,7 @@ public class GenericResponse<T>
     public List<string>? Errors { get; set; }
     public int StatusCode { get; set; }
 
-    public static GenericResponse<T> Success(T data, int statusCode = 200, string message = "Success")
+    public static GenericResponse<T> Success(T data, int statusCode = 200, string message = "Успешно")
     {
         return new GenericResponse<T>
         {
@@ -26,7 +26,7 @@ public class GenericResponse<T>
         {
             IsSuccess = false,
             Data = default,
-            Message = "Error occurred",
+            Message = "Произошла ошибка",
             Errors = new List<string> { error },
             StatusCode = statusCode
         };
@@ -38,13 +38,13 @@ public class GenericResponse<T>
         {
             IsSuccess = false,
             Data = default,
-            Message = "Multiple errors occurred",
+            Message = "Произошло несколько ошибок",
             Errors = errors,
             StatusCode = statusCode
         };
     }
 
-    public static GenericResponse<T> NotFound(string message = "Not found")
+    public static GenericResponse<T> NotFound(string message = "Не найдено")
     {
         return new GenericResponse<T>
         {

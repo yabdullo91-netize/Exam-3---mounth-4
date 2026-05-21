@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Threading.Tasks;
 using RealEstate.Application.DTOs.Filter;
 using RealEstate.Application.DTOs.Property;
@@ -13,5 +13,6 @@ public interface IDomApartmentService
     Task<GenericResponse<DomApartmentDto>> CreateAsync(DomApartmentCreateDto dto, string sellerId);
     Task<GenericResponse<DomApartmentDto>> UpdateAsync(int id, DomApartmentUpdateDto dto, string sellerId);
     Task<GenericResponse<bool>> DeleteAsync(int id, string sellerId);
+    Task<GenericResponse<List<DomApartmentDto>>> GetMyListingsAsync(string sellerId);
 }
 

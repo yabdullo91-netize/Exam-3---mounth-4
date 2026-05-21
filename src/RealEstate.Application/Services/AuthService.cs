@@ -38,13 +38,9 @@ public class AuthService : IAuthService
             return GenericResponse<TokenResponseDto>.Failure(result.Errors.Select(e => e.Description).ToList(), 400);
         }
 
-        var role = "Buyer";
-        if (!string.IsNullOrEmpty(dto.Role) && 
-            (dto.Role.Equals("Seller", StringComparison.OrdinalIgnoreCase) || 
-             dto.Role.Equals("Buyer", StringComparison.OrdinalIgnoreCase)))
-        {
-            role = dto.Role.Equals("Seller", StringComparison.OrdinalIgnoreCase) ? "Seller" : "Buyer";
-        }
+        var allowedRoles = new[] { "Admin", "Seller", "Buyer" };
+        var role = allowedRoles.FirstOrDefault(r => r.Equals(dto.Role, StringComparison.OrdinalIgnoreCase)) 
+                   ?? "Buyer";
 
         await _userManager.AddToRoleAsync(user, role);
 
